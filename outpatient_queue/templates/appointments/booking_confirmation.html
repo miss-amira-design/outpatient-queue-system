@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed — {{ appointment.reference_code }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="med-card p-4 p-md-5 text-center">
+        <div class="icon-circle bg-success-subtle text-success mx-auto mb-3" style="width: 68px; height: 68px; font-size: 2rem;">
+          <i class="bi bi-check-lg"></i>
+        </div>
+        <h2 class="fw-bold mb-1">Appointment Confirmed!</h2>
+        <p class="text-muted mb-4">Your appointment has been saved and your digital queue ticket is ready.</p>
+
+        {% if ticket %}
+          <div class="bg-light rounded-4 p-4 mb-4 border">
+            <div class="small text-uppercase fw-semibold text-muted mb-1">Your Queue Ticket Number</div>
+            <div class="queue-number-hero text-primary">{{ ticket.ticket_code }}</div>
+            <div class="small text-muted mt-2">Appointment Ref: <strong>{{ appointment.reference_code }}</strong></div>
+          </div>
+        {% endif %}
+
+        <div class="text-start mb-4">
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-muted">Patient</span>
+              <strong>{{ appointment.patient.get_full_name_or_username }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-muted">Doctor</span>
+              <strong>{{ appointment.doctor.display_name }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-muted">Department</span>
+              <strong>{{ appointment.doctor.department.name }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-muted">Room</span>
+              <strong>{{ appointment.doctor.room_number }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-muted">Date</span>
+              <strong>{{ appointment.appointment_date|date:"l, M d, Y" }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-muted">Time Slot</span>
+              <strong>{{ appointment.time_slot.start_time|time:"g:i A" }} – {{ appointment.time_slot.end_time|time:"g:i A" }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-muted">Status</span>
+              <span class="badge {{ appointment.get_status_badge_class }}">{{ appointment.get_status_display }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          {% if ticket %}
+            <a href="{% url 'queue_management:ticket_detail' ticket.pk %}" class="btn btn-teal btn-lg">
+              <i class="bi bi-ticket-perforated me-2"></i>Open Digital Ticket
+            </a>
+          {% endif %}
+          <a href="{% url 'appointments:my_appointments' %}" class="btn btn-outline-primary btn-lg">My Appointments</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

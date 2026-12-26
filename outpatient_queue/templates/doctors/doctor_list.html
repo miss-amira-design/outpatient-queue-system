@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Doctors — {{ hospital_settings.hospital_name|default:"MedCare General Hospital" }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+    <div>
+      <span class="badge bg-teal-subtle mb-1">Outpatient Specialists</span>
+      <h1 class="fw-bold mb-1">Find a Doctor</h1>
+      <p class="text-muted mb-0">Browse available doctors, view specializations, and reserve an open time slot.</p>
+    </div>
+    <a href="{% url 'queue_management:live_board' %}" class="btn btn-outline-teal"><i class="bi bi-display me-1"></i>View Live Queues</a>
+  </div>
+
+  <!-- Search & Department Filter -->
+  <form method="get" class="med-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by doctor name, specialization, or clinic...">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select name="department" class="form-select">
+          <option value="">All Departments</option>
+          {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Filter</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Doctors Grid -->
+  <div class="row g-4">
+    {% for doc in doctors %}
+      <div class="col-md-6 col-lg-4">
+        <div class="med-card med-card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            {% if doc.photo %}
+              <img src="{{ doc.photo.url }}" alt="{{ doc.display_name }}" class="doctor-avatar">
+            {% else %}
+              <div class="doctor-avatar">{{ doc.user.first_name|first|upper }}{{ doc.user.last_name|first|upper }}</div>
+            {% endif %}
+            <div>
+              <span class="badge bg-teal-subtle mb-1">{{ doc.department.name }}</span>
+              <h5 class="fw-bold mb-0">{{ doc.display_name }}</h5>
+              <div class="small text-muted">{{ doc.specialization }}</div>
+            </div>
+          </div>
+          <div class="small text-muted mb-3">
+            <div class="mb-1"><i class="bi bi-door-open me-2 text-primary"></i>Consultation Room: <strong>{{ doc.room_number }}</strong></div>
+            <div class="mb-1"><i class="bi bi-award me-2 text-teal"></i>{{ doc.experience_years }} years experience</div>
+            <div><i class="bi bi-calendar-check me-2 text-success"></i>{{ doc.upcoming_slots }} upcoming open slot(s)</div>
+          </div>
+          <div class="mt-auto d-flex gap-2">
+            <a href="{% url 'doctors:doctor_detail' doc.pk %}" class="btn btn-outline-primary btn-sm flex-fill">Details</a>
+            <a href="{% url 'appointments:book' %}?doctor={{ doc.pk }}" class="btn btn-teal btn-sm flex-fill">Book Slot</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="med-card p-5 text-center text-muted">
+          <i class="bi bi-search fs-1 d-block mb-2 opacity-50"></i>
+          No doctors matched your filter. <a href="{% url 'doctors:doctor_list' %}">Clear filters</a>.
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

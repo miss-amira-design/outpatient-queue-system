@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — {{ hospital_settings.hospital_name|default:"MedCare General Hospital" }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-wrapper">
+    {% include "includes/sidebar_admin.html" %}
+
+    <div class="dashboard-content">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Administrator Dashboard</h2>
+          <p class="text-muted small mb-0">{{ today|date:"l, M d, Y" }} · System-wide outpatient overview &amp; statistics</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{% url 'dashboard:doctor_create' %}" class="btn btn-teal btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Doctor</a>
+          <a href="{% url 'dashboard:schedule_create' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Add Schedule</a>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-4">
+          <div class="med-card stat-card p-3">
+            <div class="small text-muted">Registered Patients</div>
+            <div class="fs-2 fw-bold">{{ stats.total_patients }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-4">
+          <div class="med-card stat-card teal p-3">
+            <div class="small text-muted">Doctors (Active / Total)</div>
+            <div class="fs-2 fw-bold text-teal">{{ stats.active_doctors }} / {{ stats.total_doctors }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-4">
+          <div class="med-card stat-card p-3">
+            <div class="small text-muted">Today's Appointments</div>
+            <div class="fs-2 fw-bold text-primary">{{ stats.today_appointments }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-4">
+          <div class="med-card stat-card warning p-3">
+            <div class="small text-muted">Waiting Patients Today</div>
+            <div class="fs-2 fw-bold text-warning">{{ stats.waiting_today }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-4">
+          <div class="med-card stat-card success p-3">
+            <div class="small text-muted">Completed Today</div>
+            <div class="fs-2 fw-bold text-success">{{ stats.completed_today }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-4">
+          <div class="med-card stat-card danger p-3">
+            <div class="small text-muted">Cancelled Today</div>
+            <div class="fs-2 fw-bold text-danger">{{ stats.cancelled_today }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <!-- Department Stats -->
+        <div class="col-lg-5">
+          <div class="med-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Department Statistics</h5>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Department</th>
+                    <th class="text-end">Doctors</th>
+                    <th class="text-end">Visits</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for dept in department_stats %}
+                    <tr>
+                      <td class="fw-medium">{{ dept.name }}</td>
+                      <td class="text-end">{{ dept.doctor_count }}</td>
+                      <td class="text-end fw-semibold">{{ dept.appointment_count }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="3" class="text-muted">No departments configured.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Queue Snapshot -->
+        <div class="col-lg-7">
+          <div class="med-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Active Queues Today</h5>
+              <a href="{% url 'queue_management:live_board' %}" class="small text-primary text-decoration-none">Full Board</a>
+            </div>
+            <div class="row g-2">
+              {% for q in today_queues %}
+                <div class="col-sm-6">
+                  <div class="border rounded-3 p-3 bg-light">
+                    <div class="small text-teal fw-semibold">{{ q.doctor.department.code }} · Room {{ q.doctor.room_number }}</div>
+                    <div class="fw-bold small mb-1">{{ q.doctor.display_name }}</div>
+                    <div class="d-flex justify-content-between small">
+                      <span>Serving: <strong>{{ q.serving.ticket_code|default:"—" }}</strong></span>
+                      <span>Waiting: <strong>{{ q.waiting|length }}</strong></span>
+                    </div>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="col-12 text-muted small">No active doctors available.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Bookings -->
+      <div class="med-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">Recent Bookings</h5>
+          <a href="{% url 'dashboard:manage_appointments' %}" class="btn btn-sm btn-outline-primary">Manage All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Ref</th>
+                <th>Ticket</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in recent_bookings %}
+                <tr>
+                  <td class="small fw-semibold">{{ appt.reference_code }}</td>
+                  <td><span class="badge bg-teal-subtle">{{ appt.queue_ticket.ticket_code|default:"—" }}</span></td>
+                  <td>{{ appt.patient.get_full_name_or_username }}</td>
+                  <td class="small">{{ appt.doctor.display_name }}</td>
+                  <td class="small">{{ appt.appointment_date|date:"M d, Y" }}</td>
+                  <td><span class="badge {{ appt.get_status_badge_class }}">{{ appt.get_status_display }}</span></td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center py-4 text-muted">No bookings yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

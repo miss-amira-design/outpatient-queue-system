@@ -1,0 +1,30 @@
+<aside class="dashboard-sidebar no-print">
+  <div class="px-2 pb-3 mb-2 border-bottom">
+    <div class="small text-uppercase fw-semibold text-muted">Administrator</div>
+    <div class="fw-bold">{{ user.get_full_name_or_username }}</div>
+    <div class="small text-primary">Full System Access</div>
+  </div>
+  <nav class="nav flex-column">
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'dashboard:admin_dashboard' %}">
+      <i class="bi bi-speedometer2"></i>Overview
+    </a>
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'manage_doctors' or request.resolver_match.url_name == 'doctor_create' or request.resolver_match.url_name == 'doctor_edit' %}active{% endif %}" href="{% url 'dashboard:manage_doctors' %}">
+      <i class="bi bi-person-vcard"></i>Doctors
+    </a>
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'manage_schedules' or request.resolver_match.url_name == 'schedule_create' or request.resolver_match.url_name == 'schedule_edit' %}active{% endif %}" href="{% url 'dashboard:manage_schedules' %}">
+      <i class="bi bi-clock-history"></i>Schedules &amp; Slots
+    </a>
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'manage_patients' %}active{% endif %}" href="{% url 'dashboard:manage_patients' %}">
+      <i class="bi bi-people"></i>Patients
+    </a>
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'manage_appointments' or request.resolver_match.url_name == 'appointment_edit' %}active{% endif %}" href="{% url 'dashboard:manage_appointments' %}">
+      <i class="bi bi-calendar-check"></i>Appointments
+    </a>
+    <a class="sidebar-link" href="{% url 'queue_management:live_board' %}">
+      <i class="bi bi-display"></i>Live Queue Monitor
+    </a>
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}" href="{% url 'dashboard:settings' %}">
+      <i class="bi bi-gear"></i>System Settings
+    </a>
+  </nav>
+</aside>

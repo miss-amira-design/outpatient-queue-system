@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}System Settings — Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-wrapper">
+    {% include "includes/sidebar_admin.html" %}
+
+    <div class="dashboard-content">
+      <div class="mb-4">
+        <h2 class="fw-bold mb-1">System Settings</h2>
+        <p class="text-muted small mb-0">Configure hospital branding, contact information, and live queue refresh interval.</p>
+      </div>
+
+      <div class="med-card p-4">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="{% if field.name == 'allow_patient_registration' %}col-12{% else %}col-md-6{% endif %}">
+                {% if field.name == 'allow_patient_registration' %}
+                  <div class="form-check form-switch mt-2">
+                    {{ field }}
+                    <label class="form-check-label fw-medium" for="{{ field.id_for_label }}">Allow new patient self-registration</label>
+                  </div>
+                {% else %}
+                  <label class="form-label fw-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-teal px-4">Save Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

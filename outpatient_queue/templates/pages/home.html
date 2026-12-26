@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ hospital_settings.hospital_name|default:"MedCare General Hospital" }} — Smart Outpatient Queue{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Hero Section -->
+  <section class="hero-section p-4 p-lg-5 mb-5 shadow-sm">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="hero-badge mb-3">
+          <span class="live-dot"></span> Real-Time Outpatient Queue System
+        </span>
+        <h1 class="display-5 fw-bold mb-3">Skip the Waiting Room Crowds. Book &amp; Track Your Visit Live.</h1>
+        <p class="lead opacity-90 mb-4">
+          {{ hospital_settings.hospital_tagline|default:"Compassionate Outpatient Care, Powered by Smart Queues" }}.
+          Reserve an available time slot with our specialists, receive an instant digital queue ticket, and monitor your turn from anywhere.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'appointments:book' %}" class="btn btn-light btn-lg fw-semibold text-primary px-4">
+            <i class="bi bi-calendar-plus me-2"></i>Book an Appointment
+          </a>
+          <a href="{% url 'doctors:doctor_list' %}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-search me-2"></i>Browse Doctors
+          </a>
+          <a href="{% url 'queue_management:live_board' %}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-display me-2"></i>Live Queue Board
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="bg-white text-dark rounded-4 p-4 shadow">
+          <h6 class="text-uppercase text-muted small fw-bold mb-3">Today at a Glance</h6>
+          <div class="row g-3 text-center">
+            <div class="col-6">
+              <div class="p-3 bg-light rounded-3">
+                <div class="fs-2 fw-bold text-primary">{{ stats.doctors_count }}</div>
+                <div class="small text-muted">Active Doctors</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-light rounded-3">
+                <div class="fs-2 fw-bold text-teal">{{ stats.departments_count }}</div>
+                <div class="small text-muted">Departments</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-light rounded-3">
+                <div class="fs-2 fw-bold text-primary">{{ stats.today_appointments }}</div>
+                <div class="small text-muted">Today's Visits</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 bg-light rounded-3">
+                <div class="fs-2 fw-bold text-success">{{ stats.active_queues }}</div>
+                <div class="small text-muted">Active Tickets</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How the Queue System Works -->
+  <section class="mb-5">
+    <div class="text-center mb-4">
+      <span class="badge bg-teal-subtle mb-2">Simple 4-Step Flow</span>
+      <h2 class="fw-bold">How the Digital Queue Works</h2>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-3">
+        <div class="med-card p-4 h-100 text-center">
+          <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3"><i class="bi bi-person-plus"></i></div>
+          <h6 class="fw-bold">1. Create Account</h6>
+          <p class="small text-muted mb-0">Register once to manage appointments, medical profile details, and ticket history.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="med-card p-4 h-100 text-center">
+          <div class="icon-circle bg-teal-subtle text-teal mx-auto mb-3"><i class="bi bi-calendar2-check"></i></div>
+          <h6 class="fw-bold">2. Pick Doctor &amp; Slot</h6>
+          <p class="small text-muted mb-0">Only open time slots are shown, with server-side protection preventing double-booking.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="med-card p-4 h-100 text-center">
+          <div class="icon-circle bg-primary-subtle text-primary mx-auto mb-3"><i class="bi bi-ticket-perforated"></i></div>
+          <h6 class="fw-bold">3. Get Queue Ticket</h6>
+          <p class="small text-muted mb-0">Receive an automatic, unique ticket number tied to your doctor and visit date.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="med-card p-4 h-100 text-center">
+          <div class="icon-circle bg-teal-subtle text-teal mx-auto mb-3"><i class="bi bi-broadcast"></i></div>
+          <h6 class="fw-bold">4. Track Live Turn</h6>
+          <p class="small text-muted mb-0">Monitor real-time position updates on your dashboard or the hospital live queue board.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Outpatient Services / Departments -->
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+      <div>
+        <span class="badge bg-primary-subtle text-primary mb-1">Our Clinics</span>
+        <h2 class="fw-bold mb-0">Outpatient Services</h2>
+      </div>
+      <a href="{% url 'doctors:doctor_list' %}" class="btn btn-outline-teal btn-sm">View All Doctors <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for dept in departments %}
+        <div class="col-md-6 col-lg-4">
+          <div class="med-card med-card-hover p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <div class="icon-circle bg-teal-subtle text-teal"><i class="bi {{ dept.icon }}"></i></div>
+              <div>
+                <h5 class="fw-bold mb-0">{{ dept.name }}</h5>
+                <small class="text-muted">Queue Prefix: {{ dept.code }}</small>
+              </div>
+            </div>
+            <p class="small text-muted mb-3">{{ dept.description|default:"Specialized outpatient consultation and follow-up clinic." }}</p>
+            <a href="{% url 'doctors:doctor_list' %}?department={{ dept.id }}" class="small fw-semibold text-primary text-decoration-none">
+              Browse specialists <i class="bi bi-chevron-right"></i>
+            </a>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="med-card p-4 text-center text-muted">Departments will appear here once configured by the administrator.</div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Featured Doctors -->
+  {% if featured_doctors %}
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <div>
+        <span class="badge bg-teal-subtle mb-1">Medical Team</span>
+        <h2 class="fw-bold mb-0">Meet Our Specialists</h2>
+      </div>
+      <a href="{% url 'doctors:doctor_list' %}" class="btn btn-outline-primary btn-sm">See All</a>
+    </div>
+    <div class="row g-3">
+      {% for doc in featured_doctors %}
+        <div class="col-md-6 col-lg-3">
+          <div class="med-card med-card-hover p-4 h-100 text-center d-flex flex-column">
+            <div class="mx-auto mb-3">
+              {% if doc.photo %}
+                <img src="{{ doc.photo.url }}" alt="{{ doc.display_name }}" class="doctor-avatar">
+              {% else %}
+                <div class="doctor-avatar">{{ doc.user.first_name|first|upper }}{{ doc.user.last_name|first|upper }}</div>
+              {% endif %}
+            </div>
+            <h6 class="fw-bold mb-1">{{ doc.display_name }}</h6>
+            <div class="small text-teal fw-medium mb-1">{{ doc.specialization }}</div>
+            <div class="small text-muted mb-3">{{ doc.department.name }} · Room {{ doc.room_number }}</div>
+            <div class="mt-auto d-grid gap-2">
+              <a href="{% url 'doctors:doctor_detail' doc.pk %}" class="btn btn-outline-primary btn-sm">View Profile</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Contact Strip -->
+  <section class="med-card p-4 p-lg-5 bg-white">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-8">
+        <h3 class="fw-bold mb-2">Need help booking your visit?</h3>
+        <p class="text-muted mb-0">
+          Visit us at <strong>{{ hospital_settings.hospital_address|default:"Warta Nabada District, Mogadishu, Somalia" }}</strong> or call
+          <strong>{{ hospital_settings.contact_phone|default:"+252 61 500 1234" }}</strong> during clinic hours ({{ hospital_settings.opening_hours|default:"Saturday – Thursday: 08:00 AM – 06:00 PM" }}).
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{% url 'about' %}" class="btn btn-outline-primary me-2">About Hospital</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-teal">Get Started</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

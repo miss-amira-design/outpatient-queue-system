@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}My Appointments — {{ hospital_settings.hospital_name|default:"MedCare General Hospital" }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">My Appointments</h2>
+      <p class="text-muted mb-0">View your upcoming visits, open digital queue tickets, or cancel scheduled appointments.</p>
+    </div>
+    <a href="{% url 'appointments:book' %}" class="btn btn-teal"><i class="bi bi-calendar-plus me-1"></i>New Appointment</a>
+  </div>
+
+  <!-- Status Filter -->
+  <div class="mb-3 d-flex flex-wrap gap-2">
+    <a href="{% url 'appointments:my_appointments' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+    {% for value, label in status_choices %}
+      <a href="{% url 'appointments:my_appointments' %}?status={{ value }}" class="btn btn-sm {% if status_filter == value %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="med-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Reference</th>
+            <th>Ticket</th>
+            <th>Doctor &amp; Clinic</th>
+            <th>Date &amp; Time</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td class="fw-semibold small">{{ appt.reference_code }}</td>
+              <td>
+                {% if appt.queue_ticket %}
+                  <span class="badge bg-teal-subtle fs-6">{{ appt.queue_ticket.ticket_code }}</span>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="fw-semibold">{{ appt.doctor.display_name }}</div>
+                <div class="small text-muted">{{ appt.doctor.department.name }} · Room {{ appt.doctor.room_number }}</div>
+              </td>
+              <td>
+                <div>{{ appt.appointment_date|date:"M d, Y" }}</div>
+                <div class="small text-muted">{{ appt.time_slot.start_time|time:"g:i A" }}</div>
+              </td>
+              <td>
+                <span class="badge {{ appt.get_status_badge_class }}">{{ appt.get_status_display }}</span>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  {% if appt.queue_ticket %}
+                    <a href="{% url 'queue_management:ticket_detail' appt.queue_ticket.pk %}" class="btn btn-outline-primary btn-sm">
+                      <i class="bi bi-ticket-perforated"></i> Ticket
+                    </a>
+                  {% endif %}
+                  {% if appt.can_cancel %}
+                    <form method="post" action="{% url 'appointments:cancel' appt.pk %}" data-confirm="Cancel appointment {{ appt.reference_code }}? Your slot will be released.">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                No appointments found. <a href="{% url 'appointments:book' %}">Book your first appointment</a>.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

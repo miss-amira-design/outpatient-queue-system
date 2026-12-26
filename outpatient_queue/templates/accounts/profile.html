@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}My Profile — {{ hospital_settings.hospital_name|default:"MedCare General Hospital" }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <h2 class="fw-bold mb-0">My Profile</h2>
+          <small class="text-muted">Role: {{ user.get_role_display }}{% if patient_profile %} · Patient ID: <strong>{{ patient_profile.patient_id }}</strong>{% endif %}</small>
+        </div>
+        <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+      </div>
+
+      <div class="med-card p-4">
+        <form method="post">
+          {% csrf_token %}
+          <h5 class="fw-bold mb-3 pb-2 border-bottom">Account Information</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">First Name</label>
+              {{ user_form.first_name }}
+              {% if user_form.first_name.errors %}<div class="text-danger small">{{ user_form.first_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Last Name</label>
+              {{ user_form.last_name }}
+              {% if user_form.last_name.errors %}<div class="text-danger small">{{ user_form.last_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Email</label>
+              {{ user_form.email }}
+              {% if user_form.email.errors %}<div class="text-danger small">{{ user_form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Phone</label>
+              {{ user_form.phone }}
+            </div>
+          </div>
+
+          {% if profile_form %}
+            <h5 class="fw-bold mb-3 pb-2 border-bottom">Patient Medical Details</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label class="form-label fw-medium">Date of Birth</label>
+                {{ profile_form.date_of_birth }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-medium">Gender</label>
+                {{ profile_form.gender }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-medium">Blood Group</label>
+                {{ profile_form.blood_group }}
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-medium">Address</label>
+                {{ profile_form.address }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Emergency Contact Name</label>
+                {{ profile_form.emergency_contact_name }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Emergency Contact Phone</label>
+                {{ profile_form.emergency_contact_phone }}
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-medium">Known Allergies / Notes</label>
+                {{ profile_form.allergies }}
+              </div>
+            </div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-teal px-4">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

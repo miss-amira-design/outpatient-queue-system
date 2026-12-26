@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Manage Appointments — Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-wrapper">
+    {% include "includes/sidebar_admin.html" %}
+
+    <div class="dashboard-content">
+      <div class="mb-4">
+        <h2 class="fw-bold mb-1">Appointment Management</h2>
+        <p class="text-muted small mb-0">Inspect, filter, update, or cancel appointments across all clinics.</p>
+      </div>
+
+      <form method="get" class="med-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label small fw-medium mb-1">Search</label>
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Ref, patient, or doctor...">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-medium mb-1">Date</label>
+            <input type="date" name="date" value="{{ date_filter }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-medium mb-1">Status</label>
+            <select name="status" class="form-select form-select-sm">
+              <option value="">All Statuses</option>
+              {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="med-card overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Ref / Ticket</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date &amp; Slot</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in appointments %}
+                <tr>
+                  <td>
+                    <div class="small fw-semibold">{{ appt.reference_code }}</div>
+                    <span class="badge bg-teal-subtle">{{ appt.queue_ticket.ticket_code|default:"—" }}</span>
+                  </td>
+                  <td class="small">{{ appt.patient.get_full_name_or_username }}</td>
+                  <td class="small">{{ appt.doctor.display_name }}</td>
+                  <td class="small">
+                    {{ appt.appointment_date|date:"M d, Y" }}<br>
+                    <span class="text-muted">{{ appt.time_slot.start_time|time:"g:i A" }}</span>
+                  </td>
+                  <td><span class="badge {{ appt.get_status_badge_class }}">{{ appt.get_status_display }}</span></td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <a href="{% url 'dashboard:appointment_edit' appt.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                      {% if appt.status != 'CANCELLED' and appt.status != 'COMPLETED' %}
+                        <form method="post" action="{% url 'appointments:cancel' appt.pk %}" data-confirm="Cancel appointment {{ appt.reference_code }}?">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center py-5 text-muted">No appointments matched your filters.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

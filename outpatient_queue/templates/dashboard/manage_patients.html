@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Manage Patients — Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-wrapper">
+    {% include "includes/sidebar_admin.html" %}
+
+    <div class="dashboard-content">
+      <div class="mb-4">
+        <h2 class="fw-bold mb-1">Patient Management</h2>
+        <p class="text-muted small mb-0">View registered patients and activate or deactivate accounts.</p>
+      </div>
+
+      <form method="get" class="med-card p-3 mb-4">
+        <div class="input-group">
+          <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by patient ID, name, username, email, or phone...">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+      </form>
+
+      <div class="med-card overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Patient ID</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Appointments</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in patients %}
+                <tr>
+                  <td class="small fw-semibold">{{ p.patient_profile.patient_id|default:"—" }}</td>
+                  <td>
+                    <div class="fw-semibold">{{ p.get_full_name_or_username }}</div>
+                    <div class="small text-muted">@{{ p.username }}</div>
+                  </td>
+                  <td class="small">
+                    <div>{{ p.email }}</div>
+                    <div class="text-muted">{{ p.phone|default:"—" }}</div>
+                  </td>
+                  <td class="small">{{ p.appointment_count }}</td>
+                  <td>
+                    {% if p.is_active %}
+                      <span class="badge bg-success">Active</span>
+                    {% else %}
+                      <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <form method="post" action="{% url 'dashboard:toggle_patient_active' p.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm {% if p.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                        {% if p.is_active %}Deactivate{% else %}Activate{% endif %}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center py-5 text-muted">No registered patients found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

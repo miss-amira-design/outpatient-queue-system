@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Doctor Appointments — {{ doctor.display_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-wrapper">
+    {% include "includes/sidebar_doctor.html" %}
+
+    <div class="dashboard-content">
+      <div class="mb-4">
+        <h2 class="fw-bold mb-1">My Appointment Schedule</h2>
+        <p class="text-muted small mb-0">Filter appointments by date and status to review your daily history.</p>
+      </div>
+
+      <form method="get" class="med-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label small fw-medium mb-1">Date</label>
+            <input type="date" name="date" value="{{ date_filter }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-medium mb-1">Status</label>
+            <select name="status" class="form-select form-select-sm">
+              <option value="">All Statuses</option>
+              {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm flex-fill">Apply Filter</button>
+            <a href="{% url 'dashboard:doctor_appointments' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+          </div>
+        </div>
+      </form>
+
+      <div class="med-card overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Ticket</th>
+                <th>Patient</th>
+                <th>Date &amp; Slot</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th class="text-end">Manage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appt in appointments %}
+                <tr>
+                  <td><span class="badge bg-teal-subtle">{{ appt.queue_ticket.ticket_code|default:"—" }}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{ appt.patient.get_full_name_or_username }}</div>
+                    <div class="small text-muted">{{ appt.patient.phone|default:appt.patient.email }}</div>
+                  </td>
+                  <td class="small">
+                    {{ appt.appointment_date|date:"M d, Y" }}<br>
+                    <span class="text-muted">{{ appt.time_slot.start_time|time:"g:i A" }}</span>
+                  </td>
+                  <td class="small text-muted">{{ appt.reason|default:"—" }}</td>
+                  <td><span class="badge {{ appt.get_status_badge_class }}">{{ appt.get_status_display }}</span></td>
+                  <td class="text-end">
+                    {% if appt.queue_ticket %}
+                      <div class="d-inline-flex gap-1">
+                        {% if appt.status == 'WAITING' %}
+                          <form method="post" action="{% url 'queue_management:ticket_action' appt.queue_ticket.pk 'serve' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn btn-sm btn-primary">Serve</button>
+                          </form>
+                        {% endif %}
+                        {% if appt.status == 'SERVING' %}
+                          <form method="post" action="{% url 'queue_management:ticket_action' appt.queue_ticket.pk 'complete' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn btn-sm btn-success">Complete</button>
+                          </form>
+                        {% endif %}
+                        <a href="{% url 'queue_management:ticket_detail' appt.queue_ticket.pk %}" class="btn btn-sm btn-outline-secondary">Ticket</a>
+                      </div>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center py-5 text-muted">No appointments matched this filter.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

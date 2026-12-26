@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ doctor.display_name }} — {{ hospital_settings.hospital_name|default:"MedCare General Hospital" }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <a href="{% url 'doctors:doctor_list' %}" class="btn btn-link text-decoration-none px-0 mb-3">
+    <i class="bi bi-arrow-left me-1"></i>Back to Doctors
+  </a>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="med-card p-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          {% if doctor.photo %}
+            <img src="{{ doctor.photo.url }}" alt="{{ doctor.display_name }}" class="doctor-avatar doctor-avatar-lg">
+          {% else %}
+            <div class="doctor-avatar doctor-avatar-lg">{{ doctor.user.first_name|first|upper }}{{ doctor.user.last_name|first|upper }}</div>
+          {% endif %}
+          <div>
+            <span class="badge bg-teal-subtle mb-1">{{ doctor.department.name }}</span>
+            <h3 class="fw-bold mb-1">{{ doctor.display_name }}</h3>
+            <div class="text-teal fw-medium">{{ doctor.specialization }}</div>
+          </div>
+        </div>
+        {% if doctor.qualifications %}
+          <p class="small text-muted mb-2"><i class="bi bi-mortarboard me-2"></i>{{ doctor.qualifications }}</p>
+        {% endif %}
+        <p class="text-muted small mb-4">{{ doctor.bio|default:"Dedicated outpatient specialist providing patient-centered care." }}</p>
+
+        <ul class="list-group list-group-flush small mb-4">
+          <li class="list-group-item px-0 d-flex justify-content-between">
+            <span class="text-muted">Room</span><strong>{{ doctor.room_number }}</strong>
+          </li>
+          <li class="list-group-item px-0 d-flex justify-content-between">
+            <span class="text-muted">Experience</span><strong>{{ doctor.experience_years }} years</strong>
+          </li>
+          <li class="list-group-item px-0 d-flex justify-content-between">
+            <span class="text-muted">Consultation Fee</span><strong>${{ doctor.consultation_fee }}</strong>
+          </li>
+          <li class="list-group-item px-0 d-flex justify-content-between">
+            <span class="text-muted">Status</span>
+            {% if doctor.is_available %}
+              <span class="badge bg-success">Available</span>
+            {% else %}
+              <span class="badge bg-secondary">Unavailable</span>
+            {% endif %}
+          </li>
+        </ul>
+
+        <div class="d-grid gap-2">
+          <a href="{% url 'appointments:book' %}?doctor={{ doctor.pk }}" class="btn btn-teal btn-lg">
+            <i class="bi bi-calendar-plus me-2"></i>Book Appointment
+          </a>
+          <a href="{% url 'queue_management:live_board' %}?doctor={{ doctor.pk }}" class="btn btn-outline-primary">
+            <i class="bi bi-display me-2"></i>View Doctor's Live Queue
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="med-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Weekly Clinic Schedule</h5>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Day</th>
+                <th>Hours</th>
+                <th>Slot Length</th>
+                <th>Max Patients</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in schedules %}
+                <tr>
+                  <td class="fw-medium">{{ s.get_day_of_week_display }}</td>
+                  <td>{{ s.start_time|time:"g:i A" }} – {{ s.end_time|time:"g:i A" }}</td>
+                  <td>{{ s.slot_duration_minutes }} min</td>
+                  <td>{{ s.max_patients_per_session }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-muted">No clinic schedule configured yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="med-card p-4">
+        <h5 class="fw-bold mb-3">Next Available Slots</h5>
+        {% if upcoming_slots %}
+          <div class="row g-2">
+            {% for slot in upcoming_slots %}
+              <div class="col-6 col-md-4">
+                <a href="{% url 'appointments:book' %}?slot={{ slot.pk }}" class="btn btn-outline-teal btn-sm w-100 text-start">
+                  <div class="fw-semibold">{{ slot.date|date:"M d" }}</div>
+                  <div class="small">{{ slot.start_time|time:"g:i A" }}</div>
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No upcoming open slots right now. Please check back later.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

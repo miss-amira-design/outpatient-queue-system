@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Live Queue Board — {{ hospital_settings.hospital_name|default:"MedCare General Hospital" }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-success-subtle text-success mb-1"><span class="live-dot me-1"></span>Live Auto-Updating</span>
+      <h1 class="fw-bold mb-1">Outpatient Live Queue Board</h1>
+      <p class="text-muted small mb-0">
+        {{ today|date:"l, M d, Y" }} · Last updated: <strong id="last-updated-time">{% now "g:i:s A" %}</strong>
+      </p>
+    </div>
+
+    <form method="get" class="d-flex gap-2">
+      <select name="doctor" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Doctors / Clinics</option>
+        {% for doc in doctors %}
+          <option value="{{ doc.pk }}" {% if selected_doctor_id == doc.pk|stringformat:"s" %}selected{% endif %}>
+            {{ doc.display_name }} ({{ doc.department.code }})
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div id="live-board-grid"
+       class="row g-4"
+       data-api-url="{% url 'queue_management:live_board_api' %}"
+       data-poll-seconds="{{ poll_interval|default:5 }}"
+       data-doctor-id="{{ selected_doctor_id }}">
+    {% for board in boards %}
+      <div class="col-md-6 col-xl-4">
+        <div class="med-card h-100 p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <span class="badge bg-teal-subtle mb-1">{{ board.doctor.department.name }}</span>
+              <h5 class="fw-bold mb-0">{{ board.doctor.display_name }}</h5>
+              <small class="text-muted">Room {{ board.doctor.room_number }}</small>
+            </div>
+            <span class="badge bg-light text-dark border">Waiting: {{ board.waiting|length }}</span>
+          </div>
+
+          <div class="text-center bg-light rounded-3 py-3 px-2 mb-3 border">
+            <div class="text-uppercase small fw-semibold text-muted mb-1">Currently Serving</div>
+            {% if board.serving %}
+              <div class="queue-number-display text-primary">{{ board.serving.ticket_code }}</div>
+              <div class="small text-muted mt-1">
+                Now Serving: <strong>{{ board.serving.appointment.patient.first_name }} {{ board.serving.appointment.patient.last_name|slice:":1" }}.</strong>
+              </div>
+            {% else %}
+              <div class="queue-number-display text-muted">—</div>
+              <div class="small text-muted mt-1">Waiting for next call</div>
+            {% endif %}
+          </div>
+
+          <div class="mt-auto">
+            <div class="small fw-semibold text-uppercase text-muted mb-1">Next in Line</div>
+            <ul class="list-group list-group-flush mb-2">
+              {% for t in board.waiting|slice:":5" %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                  <span class="fw-bold text-teal">{{ t.ticket_code }}</span>
+                  <span class="text-muted small">{{ t.appointment.patient.first_name }} {{ t.appointment.patient.last_name|slice:":1" }}.</span>
+                </li>
+              {% empty %}
+                <li class="list-group-item text-muted small px-0 py-2">No patients waiting</li>
+              {% endfor %}
+            </ul>
+            <div class="d-flex justify-content-between small text-muted pt-2 border-top">
+              <span>Completed: <strong>{{ board.completed|length }}</strong></span>
+              <span>Skipped: <strong>{{ board.skipped|length }}</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="med-card p-5 text-center text-muted">No active outpatient queues to display right now.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/live_queue.js' %}"></script>
+{% endblock %}

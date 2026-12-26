@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Book Appointment — {{ hospital_settings.hospital_name|default:"MedCare General Hospital" }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="mb-4">
+        <span class="badge bg-teal-subtle mb-1">Online Booking</span>
+        <h1 class="fw-bold mb-1">Book an Outpatient Appointment</h1>
+        <p class="text-muted mb-0">Select your preferred doctor, date, and open time slot. A digital queue ticket is generated immediately upon confirmation.</p>
+      </div>
+
+      <div id="booking-config" data-slots-url="{% url 'appointments:available_slots_api' %}"></div>
+
+      <div class="med-card p-4 p-md-5">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="id_doctor" class="form-label fw-semibold">1. Select Doctor *</label>
+            {{ form.doctor }}
+            {% if form.doctor.errors %}<div class="text-danger small mt-1">{{ form.doctor.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="id_appointment_date" class="form-label fw-semibold">2. Select Date *</label>
+            {{ form.appointment_date }}
+            {% if form.appointment_date.errors %}<div class="text-danger small mt-1">{{ form.appointment_date.errors.0 }}</div>{% endif %}
+            <div id="available-dates-badges" class="mt-2"></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_time_slot" class="form-label fw-semibold">3. Select Available Time Slot *</label>
+            {{ form.time_slot }}
+            <div id="slot-status-hint" class="form-text text-muted">Choose a doctor and date to load open slots.</div>
+            {% if form.time_slot.errors %}<div class="text-danger small mt-1">{{ form.time_slot.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="id_reason" class="form-label fw-semibold">4. Reason for Visit (Optional)</label>
+            {{ form.reason }}
+          </div>
+
+          <div class="alert alert-light border small d-flex align-items-start gap-2 mb-4">
+            <i class="bi bi-shield-lock-fill text-teal fs-5"></i>
+            <div>
+              <strong>Double-Booking Protection Active:</strong> Your selected time slot is locked atomically during confirmation so no other patient can reserve the same slot.
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="submit" class="btn btn-teal btn-lg px-4">
+              <i class="bi bi-check2-circle me-2"></i>Confirm Appointment
+            </button>
+            <a href="{% url 'doctors:doctor_list' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/booking.js' %}"></script>
+{% endblock %}
