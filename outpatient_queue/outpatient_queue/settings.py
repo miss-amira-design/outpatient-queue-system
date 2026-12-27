@@ -139,3 +139,8 @@ MESSAGE_TAGS = {
     messages.WARNING: "warning",
     messages.ERROR: "danger",
 }
+CSRF_TRUSTED_ORIGINS = [
+    "https://outpatient-queue-system.ethiodeploy.app",
+    "https://*.ethiodeploy.app",
+]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
